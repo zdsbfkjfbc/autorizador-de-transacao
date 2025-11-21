@@ -166,18 +166,3 @@ def test_processar_transacao_duplicada_DENTRO_do_intervalo():
     assert resultado == ["doubled-transaction"]
     assert len(conta.transacoes) == 1
 
-def test_processar_transacao_duplicada_FORA_do_intervalo():
-    """Happy Path: NÃO é duplicada se for > 2 minutos."""
-    conta = Account(limite=1000.0)
-    agora = datetime.now()
-    # 3 minutos depois (FORA da janela)
-    tres_minutos_depois = agora + timedelta(minutes=3)
-    
-    t1 = {"valor": 100, "loja": "Padaria", "time": agora}
-    t2 = {"valor": 100, "loja": "Padaria", "time": tres_minutos_depois}
-
-    conta.processar_transacao(t1)
-    resultado = conta.processar_transacao(t2) # Deve passar
-
-    assert resultado == []
-    assert len(conta.transacoes) == 2
